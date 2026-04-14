@@ -3,9 +3,6 @@
 Official code for the paper:
 
 > **Post-Selection Distributional Model Evaluation**  
-> Amirmohammad Farzaneh and Osvaldo Simeone  
-> King's College London / Northeastern University London  
-> [arXiv preprint](https://arxiv.org/abs/2603.23055)
 
 ---
 
