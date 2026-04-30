@@ -48,26 +48,27 @@ def ps_dme_width_optimal(n, alpha_ratio):
     return eps, tau
 
 
-def ss_dme_width_from_rho(n, rho, alpha_ratio):
-    return np.sqrt((1.0 / (2.0 * rho * n)) * np.log(2.0 / alpha_ratio))
+def ss_dme_width_from_rho(n, rho, delta):
+    return np.sqrt((1.0 / (2.0 * rho * n)) * np.log(2.0 / delta))
 
 
-def crossing_rho_for_tau(alpha_ratio, tau):
+def crossing_rho_for_tau(alpha_ratio, delta, tau):
     c = 1.0 / alpha_ratio
     f_inv = ((1.0 - tau) / c) ** (1.0 / tau)
-    return np.log(2.0 / alpha_ratio) / np.log(2.0 / f_inv)
+    return np.log(2.0 / delta) / np.log(2.0 / f_inv)
 
 
-def crossing_rho_optimal(alpha_ratio):
+def crossing_rho_optimal(alpha_ratio, delta):
     z = -alpha_ratio / np.e
     w = np.real(lambertw(z, k=-1))
-    return np.log(2.0 / alpha_ratio) / (np.log(2.0) - w)
+    return np.log(2.0 / delta) / (np.log(2.0) - w)
 
 
 def main():
     configure_latex_fonts()
 
-    alpha_ratio = 0.01
+    alpha_ratio = 0.01  # delta*|K_sel|/K, used for PS-DME e-value correction
+    delta = 0.1         # FCR level, used for SS-DME width
     n = 100
 
     # Zoomed-in region only
@@ -77,7 +78,7 @@ def main():
 
     tau_list = [0.25, 0.50, 0.75]
 
-    eps_ss = ss_dme_width_from_rho(n=n, rho=rho_grid, alpha_ratio=alpha_ratio)
+    eps_ss = ss_dme_width_from_rho(n=n, rho=rho_grid, delta=delta)
     eps_ps_opt, tau_star = ps_dme_width_optimal(n=n, alpha_ratio=alpha_ratio)
 
     # widths for fixed taus
@@ -85,16 +86,17 @@ def main():
     for tau in tau_list:
         ps_widths[tau] = ps_dme_width_given_tau(n=n, alpha_ratio=alpha_ratio, tau=tau)
 
-    rho_cross_opt = crossing_rho_optimal(alpha_ratio)
-    eps_cross_opt = ss_dme_width_from_rho(n=n, rho=rho_cross_opt, alpha_ratio=alpha_ratio)
+    rho_cross_opt = crossing_rho_optimal(alpha_ratio, delta)
+    eps_cross_opt = ss_dme_width_from_rho(n=n, rho=rho_cross_opt, delta=delta)
 
     print(f"delta*|K_sel|/K = {alpha_ratio:.6f}")
+    print(f"delta = {delta:.6f}")
     print(f"Optimal tau* = {tau_star:.12f}")
     print(f"Optimal crossing rho = {rho_cross_opt:.12f}")
     print()
 
     for tau in tau_list:
-        rho_cross_tau = crossing_rho_for_tau(alpha_ratio, tau)
+        rho_cross_tau = crossing_rho_for_tau(alpha_ratio, delta, tau)
         print(f"tau = {tau:.2f}: width = {ps_widths[tau]:.12f}, crossing rho = {rho_cross_tau:.12f}")
 
     fig, ax = plt.subplots(figsize=(7.6, 4.8))

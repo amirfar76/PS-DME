@@ -41,16 +41,14 @@ def eps_ps_dme(n: int, K: int, S: int, delta: float, tau: float = None) -> float
     return float(np.sqrt((1.0 / (2.0 * n)) * np.log(2.0 / finv)))
 
 
-def eps_ss_dme(n_eval: int, K: int, S: int, delta: float) -> float:
+def eps_ss_dme(n_eval: int, delta: float) -> float:
     """SS-DME band half-width (paper eq. width_split_new).
 
-    eps_k = sqrt( (1/(2*n_k^eval)) * log( 2K / (delta * |K_sel|) ) )
+    eps_k = sqrt( (1/(2*n_k^eval)) * log( 2 / delta ) )
     """
     n_eval = max(int(n_eval), 1)
-    K = max(int(K), 1)
-    S = max(int(S), 1)
     delta = float(np.clip(delta, 1e-12, 1.0 - 1e-12))
-    return float(np.sqrt((1.0 / (2.0 * n_eval)) * np.log(2.0 * K / (delta * S))))
+    return float(np.sqrt((1.0 / (2.0 * n_eval)) * np.log(2.0 / delta)))
 
 
 # ---------------------------------------------------------------------------

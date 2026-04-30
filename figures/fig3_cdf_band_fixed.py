@@ -103,19 +103,14 @@ def eps_width_ours(n: int, K: int, delta: float, S: int) -> float:
     return float(np.sqrt((1.0 / (2.0 * n)) * np.log(2.0 / finv)))
 
 
-def eps_width_split_style(n: int, K: int, delta: float, S: int) -> float:
+def eps_width_split_style(n: int, delta: float) -> float:
     """
-    DKW + Bonferroni:
-      alpha_split = delta * |S| / K
-      eps = sqrt( (1/(2n)) * log(2/alpha_split) )
+    SS-DME DKW width:
+      eps = sqrt( (1/(2n)) * log(2/delta) )
     """
-    S = max(int(S), 1)
     n = max(int(n), 1)
-    K = max(int(K), 1)
     delta = float(np.clip(delta, 1e-12, 1.0 - 1e-12))
-    alpha = delta * (S / K)
-    alpha = float(np.clip(alpha, 1e-12, 1.0 - 1e-12))
-    return float(np.sqrt((1.0 / (2.0 * n)) * np.log(2.0 / alpha)))
+    return float(np.sqrt((1.0 / (2.0 * n)) * np.log(2.0 / delta)))
 
 
 # ---------------- DGP ----------------
@@ -292,9 +287,9 @@ def main() -> None:
     n_inf = int(inf_idx.size)
 
     # Recompute eps values (should match your printout closely)
-    eps_naive = eps_width_split_style(n_eval, K, delta, M)
+    eps_naive = eps_width_split_style(n_eval, delta)
     eps_ours = eps_width_ours(n_eval, K, delta, M)
-    eps_split = eps_width_split_style(n_inf, K, delta, M)
+    eps_split = eps_width_split_style(n_inf, delta)
 
     # Build panel data
     pd_split = build_panel_data(

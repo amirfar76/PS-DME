@@ -449,13 +449,13 @@ def power_e_calibrator_inverse(e_value_threshold: float, tau: float) -> float:
     return float(((1.0 - tau) / e_value_threshold) ** (1.0 / tau))
 
 
-def ss_dme_radius(n_eval: int, K_total: int, selected_size: int, delta: float) -> float:
-    if n_eval <= 0 or selected_size <= 0:
+def ss_dme_radius(n_eval: int, delta: float) -> float:
+    if n_eval <= 0:
         return np.nan
 
     return float(np.sqrt(
         (1.0 / (2.0 * n_eval)) *
-        np.log((2.0 * K_total) / (delta * selected_size))
+        np.log(2.0 / delta)
     ))
 
 
@@ -754,8 +754,6 @@ def run_experiment_vs_split(
             for c in selected_split:
                 eps_ss = ss_dme_radius(
                     n_eval=len(inf_dict[c]),
-                    K_total=K_total,
-                    selected_size=len(selected_split),
                     delta=delta,
                 )
                 if np.isfinite(eps_ss):
